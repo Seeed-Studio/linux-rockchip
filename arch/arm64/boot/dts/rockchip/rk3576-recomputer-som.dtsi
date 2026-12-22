@@ -372,12 +372,15 @@
 };
 
 /*
- * GMAC0: RTL8211F-CG on module, RGMII M0.
+ * GMAC0: RTL8211F-CG or Maxio MAE0621A on module, RGMII M0 (mixed batches).
  * PHY address 0x1 (PHYAD[2:0] = 001), reset GPIO2_B3.
  * 25 MHz crystal on module (REFCLKO25M output not routed, R210 DNP).
+ * "rgmii" makes the MAC the sole delay source: the realtek driver
+ * clears its PHY delay bits in this mode, the maxio strap never sets
+ * them. Verified on both batches 2026-12-22.
  */
 &gmac0 {
-	phy-mode = "rgmii-rxid";
+	phy-mode = "rgmii";
 	clock_in_out = "output";
 
 	snps,reset-gpio = <&gpio2 RK_PB3 GPIO_ACTIVE_LOW>;
@@ -393,7 +396,7 @@
 		     &eth0m0_rgmii_bus>;
 
 	tx_delay = <0x20>;
-	/* rx_delay = <0x3f>; */
+	rx_delay = <0x1a>;
 
 	phy-handle = <&rgmii_phy0>;
 	status = "okay";
